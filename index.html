@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#091410" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Nano Banana Dash</title>
+  <link rel="icon" type="image/png" href="assets/banana_gold.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Aviso obligatorio para girar el teléfono a horizontal -->
+  <div class="rotate-overlay" id="rotate-overlay" hidden>
+    <div class="rotate-card">
+      <img class="rotate-logo" src="assets/logo.png" alt="Nano Banana Dash" />
+      <div class="phone-anim" aria-hidden="true">
+        <div class="phone-body">
+          <span class="phone-screen">🍌</span>
+        </div>
+      </div>
+      <h2>Gira tu teléfono en horizontal</h2>
+      <p>Para jugar cómodamente en pantalla panorámica, coloca tu celular de lado (modo horizontal).</p>
+      <button id="btn-force-landscape" class="primary-btn" type="button">
+        ⛶ Activar Horizontal
+      </button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="assets/banana_gold.png" alt="Nano Banana" />
+        <div>
+          <h1>Nano Banana Dash</h1>
+          <p class="subtitle">Arte RGBA, biomas y sprites con Nano Banana 3 · Música por Flow Music</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <button id="btn-music" class="icon-btn" type="button" title="Música ON/OFF (N)" aria-label="Música">
+          🎵
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Efectos ON/OFF (M)" aria-label="Sonido">
+          🔊
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pausar / Reanudar (P)" aria-label="Pausa" disabled>
+          ⏸️
+        </button>
+        <button id="btn-fullscreen" class="icon-btn" type="button" title="Pantalla completa (F)" aria-label="Pantalla completa">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <section class="stage-wrap" id="stage-wrap">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Controles flotantes compactos solo visibles en modo móvil horizontal inmersivo -->
+      <div class="mobile-top-actions" id="mobile-top-actions">
+        <button id="btn-music-m" class="mini-icon-btn" type="button" aria-label="Música">🎵</button>
+        <button id="btn-sound-m" class="mini-icon-btn" type="button" aria-label="Sonido">🔊</button>
+        <button id="btn-pause-m" class="mini-icon-btn" type="button" aria-label="Pausa" disabled>⏸️</button>
+        <button id="btn-fullscreen-m" class="mini-icon-btn" type="button" aria-label="Pantalla completa">⛶</button>
+      </div>
+
+      <!-- HUD superior sobre el canvas -->
+      <div class="hud" id="hud" hidden>
+        <div class="hud-left">
+          <div class="hud-pill hearts" id="hud-hearts" aria-label="Vidas"></div>
+          <div class="hud-pill biome-pill" id="hud-biome">☀️ Selva</div>
+          <div class="hud-pill boost-pill" id="hud-boost" hidden>
+            ⚡ IMÁN <span id="hud-boost-time">5.0s</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-pill combo-pill" id="hud-combo" hidden>x2</div>
+          <div class="hud-pill">
+            <img class="hud-icon" src="assets/banana_gold.png" alt="" />
+            <span id="hud-bananas">0</span>
+          </div>
+          <div class="hud-pill score-pill">
+            <span class="label">PUNTOS</span>
+            <span id="hud-score">0</span>
+          </div>
+          <div class="hud-pill best-pill">
+            <span class="label">RÉCORD</span>
+            <span id="hud-best">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones táctiles para móvil (visibles durante la partida en dispositivos táctiles) -->
+      <div class="touch-controls" id="touch-controls" hidden>
+        <button id="touch-down" class="touch-btn touch-down" type="button" aria-label="Caída rápida">
+          <span>⬇️</span>
+          <small>BAJAR</small>
+        </button>
+        <button id="touch-jump" class="touch-btn touch-jump" type="button" aria-label="Saltar">
+          <span>⬆️</span>
+          <small>SALTAR</small>
+        </button>
+      </div>
+
+      <!-- Pantalla de inicio con Logo generado en Nano Banana 3 -->
+      <div class="overlay" id="screen-start">
+        <div class="card start-card">
+          <img class="game-logo" src="assets/logo.png" alt="Nano Banana Dash" />
+
+          <div class="controls-grid">
+            <div class="ctrl-item">
+              <kbd>Espacio</kbd> / <kbd>Tocar</kbd>
+              <span>Saltar y Doble Salto</span>
+            </div>
+            <div class="ctrl-item">
+              <img class="mini-sprite" src="assets/banana_cyan.png" alt="" />
+              <span class="cyan-chip">Imán 5.5s</span>
+            </div>
+            <div class="ctrl-item">
+              <img class="mini-sprite" src="assets/heart.png" alt="" />
+              <span class="heart-chip">+1 Vida Extra</span>
+            </div>
+            <div class="ctrl-item">
+              <img class="mini-sprite" src="assets/tiki_wasp.png" alt="" />
+              <span>Esquiva Avispas Tiki</span>
+            </div>
+          </div>
+
+          <button id="btn-play" class="primary-btn" type="button">
+            ▶ Jugar Ahora
+          </button>
+          <p class="hint">Día → Atardecer → Selva Bioluminiscente · Toca o pulsa <kbd>Espacio</kbd></p>
+        </div>
+      </div>
+
+      <!-- Pantalla de pausa -->
+      <div class="overlay" id="screen-pause" hidden>
+        <div class="card compact">
+          <h2>Pausa</h2>
+          <p class="card-desc">Tómate un respiro en la selva.</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="primary-btn" type="button">▶ Continuar</button>
+            <button id="btn-restart-pause" class="secondary-btn" type="button">↻ Reiniciar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla de Game Over -->
+      <div class="overlay" id="screen-gameover" hidden>
+        <div class="card gameover-card">
+          <div class="card-tag danger" id="gameover-tag">💥 ¡Fin de la carrera!</div>
+          <h2 id="gameover-title">¡Buen intento!</h2>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Puntuación</span>
+              <strong id="final-score">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Bananas</span>
+              <strong id="final-bananas">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Distancia</span>
+              <strong id="final-distance">0 m</strong>
+            </div>
+            <div class="stat-box highlight">
+              <span class="stat-label">Mejor Récord</span>
+              <strong id="final-best">0</strong>
+            </div>
+          </div>
+
+          <button id="btn-retry" class="primary-btn" type="button">
+            ↻ Jugar de Nuevo
+          </button>
+          <p class="hint">Toca el botón o pulsa <kbd>Espacio</kbd> para reintentar</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span><kbd>Espacio</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> saltar (x2 doble salto) · <kbd>↓</kbd> bajar rápido · <kbd>P</kbd> pausa · <kbd>N</kbd> música · <kbd>M</kbd> efectos · <kbd>F</kbd> pantalla completa</span>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

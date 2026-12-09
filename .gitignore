@@ -1,0 +1,7 @@
+# Archivos fuente pesados de Google Flow (no necesarios en GitHub Pages)
+*.zip
+Canopy Bounce.wav
+assets/music.wav
+raw_flow/
+.DS_Store
+Thumbs.db
